@@ -1,6 +1,6 @@
 plugins {
     java
-    id("io.quarkus") version "3.37.3" // Inlined for Dependabot version management
+    id("io.quarkus") version "4.0.2" // Inlined for Dependabot version management
 }
 
 repositories {
@@ -9,10 +9,10 @@ repositories {
 }
 
 dependencies {
-    implementation(enforcedPlatform("io.quarkus.platform:quarkus-bom:3.37.3")) // Inlined for Dependabot version management
+    implementation(enforcedPlatform("io.quarkus.platform:quarkus-bom:4.0.2")) // Inlined for Dependabot version management
     implementation("io.quarkus:quarkus-rest")
     implementation("io.quarkus:quarkus-arc")
-    testImplementation("io.quarkus:quarkus-junit5")
+    testImplementation("io.quarkus:quarkus-junit")
     testImplementation("com.squareup.okhttp3:okhttp:5.4.0")
 }
 

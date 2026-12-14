@@ -35,16 +35,20 @@ if (exception instanceof IOException) {
 ./gradlew clean test
 ```
 
-The tests encode the *expected* behaviour (a benign client disconnect must not be ERROR-logged), so the HTTP/2 test **fails** on the current Quarkus release.
+The tests encode the *expected* behaviour (a benign client disconnect must not be ERROR-logged), so the HTTP/2 test **fails** on Quarkus 3.x and passes once the bug is fixed.
 
-| Test | On Quarkus 3.37.3 | What it asserts |
-|------|------------------|-----------------|
-| `http2StreamReset_shouldNotBeLoggedAtError` | **FAIL** | Over cleartext HTTP/2, cancelling mid-stream must not make `QuarkusErrorHandler` log at ERROR. It does: `IllegalArgumentException: Stream no longer exists` at ERROR |
-| `http1StreamReset_isNotLoggedAtError` | PASS | Over HTTP/1.1 the same cancel does **not** produce that ERROR (it is a DEBUG `IOException`), which isolates the bug to HTTP/2 |
+| Test | On Quarkus 3.37.3 | On Quarkus 4.0.2 | What it asserts |
+|------|------------------|------------------|-----------------|
+| `http2StreamReset_shouldNotBeLoggedAtError` | **FAIL** | PASS | Over cleartext HTTP/2, cancelling mid-stream must not make `QuarkusErrorHandler` log at ERROR. On 3.x it does: `IllegalArgumentException: Stream no longer exists` at ERROR |
+| `http1StreamReset_isNotLoggedAtError` | PASS | PASS | Over HTTP/1.1 the same cancel does **not** produce that ERROR (it is a DEBUG `IOException`), which isolates the bug to HTTP/2 |
+
+## Status on Quarkus 4
+
+Reported upstream as [quarkus#55491](https://github.com/quarkusio/quarkus/issues/55491) and fixed by [quarkus#55492](https://github.com/quarkusio/quarkus/pull/55492) (milestone 4.0.0.Beta1, not backported to 3.40.x). On Quarkus 4 (Vert.x 5, Netty 4.2) the mid-stream HTTP/2 cancel reaches `QuarkusErrorHandler` as `io.vertx.core.http.HttpClosedException: Stream was closed`, which `QuarkusErrorHandler` now logs at DEBUG alongside `IOException`. The HTTP/2 test stays as a regression guard.
 
 
 ## Requirements
 
-* Java 25
-* Quarkus 3.37.3 (reproduces on the current 3.37 release; see `build.gradle.kts`)
-* Gradle 9.6.1 (via the wrapper)
+* Java 25 (Quarkus 4 requires Java 21 or later)
+* Quarkus 4.0.2 (the bug reproduces on 3.x up to at least 3.40.1; see `build.gradle.kts`)
+* Gradle 9.6.1 (via the wrapper; Quarkus 4 requires Gradle 9.6 or later)
