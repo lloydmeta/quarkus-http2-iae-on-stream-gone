@@ -1,6 +1,6 @@
 # quarkus-http2-iae-on-stream-gone
 
-Minimal reproducer showing Quarkus' `QuarkusErrorHandler` logging a **benign HTTP/2 client stream reset at ERROR**.
+Minimal reproducer showing Quarkus' `QuarkusErrorHandler` logging a **benign HTTP/2 client stream reset at ERROR** on Quarkus 3.x. It is fixed in Quarkus 4 (see [Status on Quarkus 4](#status-on-quarkus-4)), and this repo now keeps the test as a regression guard.
 
 When an HTTP/2 client cancels a stream while the server is still streaming a static resource, Netty throws `java.lang.IllegalArgumentException: Stream no longer exists: N`. That throwable reaches `QuarkusErrorHandler`, which only downgrades the log to DEBUG when the *top-level* failure is an `IOException`. An `IllegalArgumentException` is not, so a routine client disconnect is logged at ERROR and pollutes error-rate SLOs.
 
