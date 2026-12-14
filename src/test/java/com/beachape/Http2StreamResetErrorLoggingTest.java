@@ -1,5 +1,6 @@
 package com.beachape;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -32,10 +33,15 @@ class Http2StreamResetErrorLoggingTest {
     private final List<LogRecord> records = Collections.synchronizedList(new ArrayList<>());
     private final Logger quarkusErrorHandlerLogger = Logger.getLogger(QUARKUS_ERROR_HANDLER_LOGGER);
     private Handler captureHandler;
+    private Level levelBeforeCapture;
 
     @BeforeEach
     void attachLogCapture() {
         records.clear();
+        // DEBUG (JUL FINE) lets the capture see the benign DEBUG records too, which proves the
+        // cancel reached QuarkusErrorHandler and the capture is wired to the right logger.
+        levelBeforeCapture = quarkusErrorHandlerLogger.getLevel();
+        quarkusErrorHandlerLogger.setLevel(Level.FINE);
         captureHandler = new Handler() {
             @Override
             public void publish(LogRecord record) {
@@ -57,6 +63,7 @@ class Http2StreamResetErrorLoggingTest {
         if (captureHandler != null) {
             quarkusErrorHandlerLogger.removeHandler(captureHandler);
         }
+        quarkusErrorHandlerLogger.setLevel(levelBeforeCapture);
     }
 
     @Test
@@ -83,6 +90,13 @@ class Http2StreamResetErrorLoggingTest {
                 HTTP/2, OkHttp H2_PRIOR_KNOWLEDGE may not be talking to Quarkus' plaintext port; fall \
                 back to a raw-socket h2c client."""
                         .formatted(requestProtocol, outcome.observedProtocol()));
+        assertFalse(
+                records.isEmpty(),
+                """
+                QuarkusErrorHandler logged nothing at DEBUG or above for %d cancelled requests over \
+                %s, so the cancel never reached it or the log capture is not attached to it (for \
+                example the logger was renamed); a pass would be vacuous."""
+                        .formatted(outcome.attempts(), outcome.observedProtocol()));
 
         // The bug: a benign client disconnect is logged at ERROR instead of DEBUG.
         var resetError = outcome.resetError();

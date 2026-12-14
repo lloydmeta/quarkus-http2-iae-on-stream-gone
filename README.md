@@ -48,6 +48,8 @@ Reported upstream as [quarkus#55491](https://github.com/quarkusio/quarkus/issues
 
 Because the exception type changed between Vert.x/Netty versions, the tests flag any `QuarkusErrorHandler` record at ERROR or above, whatever the throwable. Matching only `IllegalArgumentException: Stream no longer exists` would let the HTTP/2 test pass on Quarkus 4 even if `HttpClosedException` were logged at ERROR, because that exception is a `RuntimeException`, not an `IllegalArgumentException`. `ErrorLevelRecordsTest` checks the detector against both exception types.
 
+A green run on Quarkus 4 only means something if the cancels actually reached `QuarkusErrorHandler`. Each test therefore raises that logger to DEBUG for its duration and fails unless the capture saw at least one record from it, so a renamed logger or a detached capture fails the test instead of passing silently.
+
 
 ## Requirements
 
