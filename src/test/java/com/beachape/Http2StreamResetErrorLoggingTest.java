@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test;
 class Http2StreamResetErrorLoggingTest {
 
     private static final String QUARKUS_ERROR_HANDLER_LOGGER = "io.quarkus.vertx.http.runtime.QuarkusErrorHandler";
-    private static final String RESET_MESSAGE_PREFIX = "Stream no longer exists";
 
     @TestHTTPResource("/large-asset.bin")
     URL assetUrl;
@@ -152,18 +151,8 @@ class Http2StreamResetErrorLoggingTest {
 
     private LogRecord findResetError() {
         synchronized (records) {
-            for (var record : records) {
-                if (record.getLevel().intValue() < Level.SEVERE.intValue()) {
-                    continue;
-                }
-                if (record.getThrown() instanceof IllegalArgumentException iae
-                        && iae.getMessage() != null
-                        && iae.getMessage().startsWith(RESET_MESSAGE_PREFIX)) {
-                    return record;
-                }
-            }
+            return ErrorLevelRecords.firstAtErrorOrAbove(records).orElse(null);
         }
-        return null;
     }
 
     private static boolean isHttp2(Protocol protocol) {

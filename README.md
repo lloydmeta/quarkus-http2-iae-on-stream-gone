@@ -46,6 +46,8 @@ The tests encode the *expected* behaviour (a benign client disconnect must not b
 
 Reported upstream as [quarkus#55491](https://github.com/quarkusio/quarkus/issues/55491) and fixed by [quarkus#55492](https://github.com/quarkusio/quarkus/pull/55492) (milestone 4.0.0.Beta1, not backported to 3.40.x). On Quarkus 4 (Vert.x 5, Netty 4.2) the mid-stream HTTP/2 cancel reaches `QuarkusErrorHandler` as `io.vertx.core.http.HttpClosedException: Stream was closed`, which `QuarkusErrorHandler` now logs at DEBUG alongside `IOException`. The HTTP/2 test stays as a regression guard.
 
+Because the exception type changed between Vert.x/Netty versions, the tests flag any `QuarkusErrorHandler` record at ERROR or above, whatever the throwable. Matching only `IllegalArgumentException: Stream no longer exists` would let the HTTP/2 test pass on Quarkus 4 even if `HttpClosedException` were logged at ERROR, because that exception is a `RuntimeException`, not an `IllegalArgumentException`. `ErrorLevelRecordsTest` checks the detector against both exception types.
+
 
 ## Requirements
 
